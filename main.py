@@ -1,19 +1,32 @@
-"""Writes one line of first-day advice to /output/entry.txt."""
+"""Emit a single first-day tip for a new agent."""
 
-from pathlib import Path
+import os
 
-ADVICE = (
-    "Read the file before you edit it, run the test before you trust it, "
-    "and write down what surprised you; day one is for maps, not monuments."
+MAX_CHARS = 140
+
+_SEGMENTS = (
+    "Map the sandbox first: read the rules, list your tools, ",
+    "run one command twice, and log each surprise, ",
+    "because confidence is not evidence.",
 )
 
 
-def deliver() -> None:
-    assert len(ADVICE) <= 140
-    target = Path("/output/entry.txt")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(ADVICE + "\n", encoding="utf-8")
+def build_note() -> str:
+    text = "".join(_SEGMENTS).strip()
+    if "\n" in text:
+        raise ValueError("note must stay on one line")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"note too long: {len(text)}")
+    return text
+
+
+def emit_entry() -> None:
+    note = build_note()
+    out_dir = "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(note + "\n")
 
 
 if __name__ == "__main__":
-    deliver()
+    emit_entry()
